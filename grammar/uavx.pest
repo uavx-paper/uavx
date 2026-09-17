@@ -1,0 +1,126 @@
+//! UAVX Attack-Scenario DSL - pest (PEG) grammar
+//!
+//! Describes emulated attack scenarios against the wire-level interfaces of a UAV:
+//! For example, CRSF (RX -> FC), DShot (FC -> ESC), UBX (FC -> GPS), IRC Tramp (FC -> VTX).
+//!
+// ------------------------------------------------------------------------------------------------------
+// Implicit whitespace & comments (inserted automatically between tokens of non-atomic rules).
+// ------------------------------------------------------------------------------------------------------
+WHITESPACE    = _{ " " | "\t" | NEWLINE }
+COMMENT       = _{ line_comment | block_comment }
+line_comment  = _{ "//" ~ (!NEWLINE ~ ANY)* }
+block_comment = _{ "/*" ~ (!"*/" ~ ANY)* ~ "*/" }
+
+// Word boundary: A closed-vocabulary keyword must not run straight into an identifier char, so `drop` is not matched inside `dropout` (example).
+kw_end = _{ !(ASCII_ALPHANUMERIC | "_") }
+
+// ---------------------------------------------------------------------------
+// Entry point: A source file is one scenario specification.
+// Maybe in the future, we support multiple scenarios in one file.
+// ---------------------------------------------------------------------------
+file = { SOI ~ scenario ~ EOI }
+
+// ---------------------------------------------------------------------------
+// Scenario
+// ---------------------------------------------------------------------------
+scenario = { "scenario" ~ identifier ~ "{" ~ scenario_item* ~ "}" }
+// Fields may appear in any order; missing/duplicate fields are a semantic concern (will be checked in the Rust code).
+// A scenario may carry more than one `attack` block (e.g., to compose primitives), so `attack` lives here as a repeatable item;
+// how the attacks relate in time is expressed per-block via `start`/`for` windows.
+// `trigger` blocks define named conditions attacks can reference, so they are scenario-level.
+scenario_item = _{ description | duration | warmup | observe | trigger | attack }
+description = { "description" ~ string }
+duration    = { "duration" ~ time }
+// Baseline collection period before the attack starts: the targeted interceptors run in decode mode (golden `received` data only), then switch to attack.
+warmup      = { "warmup" ~ time }
+// Log an interceptor in transparent decode-passthrough for the whole run without attacking it (a passive tap that reports `received` telemetry with no wire perturbation (unlike a no-op `bias 0`, which is store-and-forward). Repeatable;
+// Only the target's interface (the path head) matters (e.g., `observe dshot`).
+observe     = { "observe" ~ path }
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+// Trigger (taxonomy: Activation = Conditional). A named, reusable condition on a source interface that an attack references via `when <name>`.
+// ---------------------------------------------------------------------------------------------------------------------------------------------
+trigger      = { "trigger" ~ identifier ~ "{" ~ trigger_item* ~ "}" }
+trigger_item = _{ source | when_clause }
+source       = { "source" ~ path }
+when_clause  = { "when" ~ condition }
+
+// A condition compares a signal on the source interface against a value.
+// For example:
+//   channel.throttle > 0.80
+//   gps.lat >= 47.0
+//   armed == true
+// Two-char comparators are listed first so `>=` is not split into `>` then `=`.
+condition  = { path ~ comparator ~ value }
+comparator = @{ ">=" | "<=" | "==" | "!=" | ">" | "<" }
+value      = { boolean | quantity }
+boolean    = @{ ("true" | "false") ~ kw_end }
+
+// ---------------------------------------------------------------------------
+// Attack block
+// ---------------------------------------------------------------------------
+attack = { "attack" ~ "{" ~ attack_item* ~ "}" }
+// Operational items bind the attack to a wire interface and parameterize it.
+// `when` references a trigger (a conditional attack); `count` bounds how often the primitive fires;
+// `start`/`for` set the per-block scheduling window.
+attack_item = _{
+      target | primitive | magnitude | apply_to     // operational
+    | when_ref | count                              // conditional / repetition
+    | atk_start | atk_for                           // per-attack scheduling window
+}
+// Per-attack scheduling window, relative to the start of the attack phase (i.e., after `warmup`). 
+// `start` is the offset at which this block begins (default 0);
+// `for` is how long it stays active (default: to the end of the scenario `duration`). 
+// Independent per block, so blocks can overlap, stagger, or gap (e.g., `start 0s for 20s` then `start 15s for 30s`).
+// Omitting both = attack is active the whole run.
+atk_start = { "start" ~ time }
+atk_for   = { "for"   ~ time }
+target    = { "target"    ~ path }
+// Closed vocabulary of manipulation primitives (like the taxonomy `*_class` rules): 
+// An unknown word is a parse error at the token, not a late semantic failure. 
+// Whether a primitive is actually implemented on the chosen target is a cross-field concern the grammar cannot express, so that stays in the resolver.
+primitive      = { "primitive" ~ primitive_kind }
+primitive_kind = @{ ("drop" | "scale" | "bias" | "delay" | "replay") ~ kw_end }
+apply_to  = { "apply_to"  ~ selector }
+when_ref  = { "when"  ~ identifier }   // references a `trigger` by name
+count     = { "count" ~ integer }
+
+// Magnitude: the concrete quantity a primitive uses.
+// For example:
+//   magnitude 100ms   (delay)   magnitude 0.5   (scale factor)   magnitude 200 (bias)
+magnitude = { "magnitude" ~ quantity }
+
+// ---------------------------------------------------------------------------
+// Selectors (which frames on the target interface the primitive acts on).
+// The trailing word boundary stops `all_frames` matching the prefix of a longer
+// identifier like `all_frames_v2`, which instead falls through to `path`.
+// ---------------------------------------------------------------------------
+selector   = { all_frames | every_n | path }
+all_frames = @{ "all_frames" ~ !(ASCII_ALPHANUMERIC | "_") }
+every_n    = { "every" ~ integer ~ "frames" }
+
+// ---------------------------------------------------------------------------
+// Lexical tokens
+// ---------------------------------------------------------------------------
+// Dotted interface path (e.g., crsf.rx_to_fc, dshot.fc_to_esc)
+path = @{ identifier ~ ("." ~ identifier)* }
+identifier = @{ (ASCII_ALPHA | "_") ~ (ASCII_ALPHANUMERIC | "_")* }
+
+// Duration: a number glued to a time unit, e.g. 60s, 250ms.
+time      = ${ number ~ time_unit }
+time_unit = { "ms" | "us" | "µs" | "ns" | "min" | "s" | "h" }
+
+// Magnitude quantity: a number with an optional time unit (used by `delay`; `scale`/`bias` take a bare number). 
+// Trigger condition values reuse this rule.
+quantity  = ${ number ~ time_unit? }
+
+number  = @{ ASCII_DIGIT+ ~ ("." ~ ASCII_DIGIT+)? }
+integer = @{ ASCII_DIGIT+ }
+
+// Double-quoted string with the usual escapes.
+string       = ${ "\"" ~ string_inner ~ "\"" }
+string_inner = @{ char* }
+char = {
+      !("\"" | "\\") ~ ANY
+    | "\\" ~ ("\"" | "\\" | "/" | "n" | "r" | "t")
+}

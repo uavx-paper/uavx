@@ -1,0 +1,55 @@
+[package]
+name = "uavx"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Anonymous"]
+description = "A Minimally Invasive Cyber-Physical Attack Emulation Platform for Uncrewed Aerial Vehicles (UAVs)"
+readme = "README.md"
+
+
+[dependencies]
+persistence = { version = "0.1.0", path = "crates/persistence" }
+
+pest = { version = "2.8.6" }
+pest_derive = { version = "2.8.6" }
+thiserror = "2.0.17"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = [
+  "chrono",
+  "env-filter",
+  "time",
+] }
+clap = { version = "4.5.41", features = ["derive"] }
+tokio = { version = "1.48.0", features = ["full"] }
+tokio-util = "0.7.18"
+tokio-serial = "5.4.4"
+futures = "0.3.31"
+strum = { version = "0.28.0", features = ["derive"] }
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+
+[package.metadata.generate-rpm]
+assets = [
+  { source = "target/release/uavx", dest = "/usr/bin/uavx", mode = "0755" },
+  { source = "LICENSE.md", dest = "/usr/share/doc/uavx/LICENSE.md", doc = true, mode = "0644" },
+  { source = "README.md", dest = "/usr/share/doc/uavx/README.md", doc = true, mode = "0644" },
+]
+
+[package.metadata.deb]
+assets = [
+  [
+    "target/release/uavx",
+    "/usr/bin/uavx",
+    "755",
+  ],
+  [
+    "LICENSE.md",
+    "/usr/share/doc/uavx/LICENSE.md",
+    "644",
+  ],
+  [
+    "README.md",
+    "/usr/share/doc/uavx/README.md",
+    "644",
+  ],
+]

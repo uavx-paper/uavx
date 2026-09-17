@@ -1,0 +1,21 @@
+[package]
+name = "persistence"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+thiserror = "2.0.17"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.23", features = [
+  "chrono",
+  "env-filter",
+  "time",
+] }
+tokio = { version = "1.48.0", features = ["full"] }
+tokio-util = "0.7.18"
+futures = "0.3.31"
+influxdb2 = { version = "0.5.2" }
+dotenv = "0.15.0"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+url = "2.5.8"
+serde = { version = "1.0.228", features = ["derive"] }
