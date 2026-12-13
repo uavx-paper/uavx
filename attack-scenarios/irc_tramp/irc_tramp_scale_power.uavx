@@ -1,0 +1,12 @@
+scenario irc_tramp_scale_power {
+    description "Halve the value in FC->VTX set-power / set-frequency commands."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target vtx.fc_to_vtx
+        primitive scale
+        magnitude 0.5
+        apply_to all_frames
+    }
+}

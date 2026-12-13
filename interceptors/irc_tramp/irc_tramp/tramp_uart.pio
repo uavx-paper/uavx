@@ -1,0 +1,101 @@
+;
+; Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+;
+; SPDX-License-Identifier: BSD-3-Clause
+;
+; Derived from pico-examples (pio/uart_tx and pio/uart_rx), modified for UAVx.
+;
+; Half-duplex single-wire 8N1 UART for IRC Tramp interception on RP2350 (Pico 2).
+;
+; Two programs, one for each per IRC Tramp wire:
+;   tramp_tx  - Drives the line only while sending a byte, then releases it (pindirs = input) so the far device can drive its reply.
+;   tramp_rx  - Listens only (it never drives the line).
+;
+; Both run at 8 SM cycles per bit: `clkdiv = clk_sys / (8 * baud)`.
+; For IRC Tramp: baud = 9600.
+; On a 150 MHz clk_sys that is 150e6 / 76800 ~= 1953.1.
+
+; ---------------------------------------------------------------------------
+.program tramp_tx
+.side_set 1 opt
+
+; TX FIFO word: Byte in the low 8 bits, LSB shifted out first (8N1).
+; The line is released whenever we are not actively sending a byte.
+    pull                          ; wait for a byte (line released; pull-up idles high)
+    set pindirs, 1   side 1       ; take the line: drive high (idle) before the start bit
+    set x, 7         side 0 [7]   ; START bit: Drive low for 8 SM cycles
+bitloop:
+    out pins, 1                   ; shift out one data bit, LSB first (1 cycle)
+    jmp x-- bitloop      [6]      ; ... 8 SM cycles per data bit, 8 bits
+    nop              side 1 [6]   ; STOP bit: Drive high for 7 cycles
+    set pindirs, 0   side 1       ; +1 high cycle, then release to input; wraps to pull
+
+% c-sdk {
+#include "hardware/gpio.h"
+#include "hardware/clocks.h"
+
+static inline void tramp_tx_program_init(PIO pio, uint sm, uint offset, uint pin, uint baud) {
+    // Route the pin to this PIO block and idle it high via the internal pull-up.
+    pio_gpio_init(pio, pin);
+    gpio_pull_up(pin);
+
+    // Start released: Output latch = high, pindir = input.
+    // The line then floats high on the pull-up until we have something to send.
+    pio_sm_set_pins_with_mask(pio, sm, 1u << pin, 1u << pin);   // latch = 1
+    pio_sm_set_pindirs_with_mask(pio, sm, 0u, 1u << pin);       // dir   = input
+
+    pio_sm_config c = tramp_tx_program_get_default_config(offset);
+    sm_config_set_out_pins(&c, pin, 1);
+    sm_config_set_sideset_pins(&c, pin);
+    sm_config_set_set_pins(&c, pin, 1);   // 'set pindirs' releases/takes THIS pin
+    // OUT shifts right (LSB first); no autopull (we pull explicitly).
+    sm_config_set_out_shift(&c, true, false, 32);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+
+    float div = (float)clock_get_hz(clk_sys) / (8.0f * (float)baud);
+    sm_config_set_clkdiv(&c, div);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}
+
+; ---------------------------------------------------------------------------
+.program tramp_rx
+
+; 8N1 receiver, 8 SM cycles/bit, samples in the middle of each bit.
+; Never drives the line. IN-pin base and JMP-pin must both map to the IRC Tramp wire.
+start:
+    wait 0 pin 0        ; stall until the START bit pulls the line low
+    set x, 7    [10]    ; preload bit counter; delay to the middle of the first data bit
+bitloop:
+    in pins, 1          ; sample one data bit (LSB first)
+    jmp x-- bitloop [6] ; 8 SM cycles per bit, 8 bits
+    jmp pin good_stop   ; the STOP bit should be high
+    irq 4 rel           ; framing error / break: set a sticky flag,
+    wait 1 pin 0        ; wait for the line to return to idle,
+    jmp start           ; and resync without pushing the bad byte.
+good_stop:
+    push                ; push the assembled byte (lands in ISR[31:24])
+
+% c-sdk {
+static inline void tramp_rx_program_init(PIO pio, uint sm, uint offset, uint pin, uint baud) {
+    pio_gpio_init(pio, pin);   // harmless if the TX SM already init'd this pin
+    gpio_pull_up(pin);
+    pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, false);   // input; RX never drives
+
+    pio_sm_config c = tramp_rx_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, pin);   // for 'wait 0 pin 0' and 'in pins'
+    sm_config_set_jmp_pin(&c, pin);   // for 'jmp pin' (stop-bit check)
+    // IN shifts right (LSB first); no autopush, we push explicitly at 8 bits.
+    sm_config_set_in_shift(&c, true, false, 32);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+
+    float div = (float)clock_get_hz(clk_sys) / (8.0f * (float)baud);
+    sm_config_set_clkdiv(&c, div);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}
+

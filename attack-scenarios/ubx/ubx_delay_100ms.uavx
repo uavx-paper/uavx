@@ -1,0 +1,12 @@
+scenario ubx_delay_100ms {
+    description "Delay every GPS NAV-PVT (GPS->FC) frame by 100 ms."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target ubx.gps_to_fc
+        primitive delay
+        magnitude 100ms
+        apply_to all_frames
+    }
+}

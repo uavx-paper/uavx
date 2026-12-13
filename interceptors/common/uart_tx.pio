@@ -1,0 +1,49 @@
+;
+; Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+;
+; SPDX-License-Identifier: BSD-3-Clause
+;
+; Derived from pico-examples (pio/uart_tx), modified for UAVx.
+;
+.pio_version 0
+
+; 8N1 UART transmitter that continuously drives its pin (unlike `tramp_tx`, it does not release the line).
+; Used to re-transmit modified frames onto a dedicated output wire, e.g., the FC's RX line, during attack store-and-forward).
+; 8 SM cycles per bit -> clkdiv = clk_sys / (8 * baud). LSB-first, no autopull.
+.program uart_tx
+.side_set 1 opt
+    pull                         ; wait for a byte; line idles high (previous stop level)
+    set x, 7         side 0 [7]  ; START bit: drive low for 8 cycles
+bitloop:
+    out pins, 1                  ; data bit, LSB first (1 cycle)
+    jmp x-- bitloop      [6]     ; 8 SM cycles per bit, 8 bits
+    nop              side 1 [7]  ; STOP bit: drive high for 8 cycles, then wrap to pull
+
+% c-sdk {
+#include "hardware/clocks.h"
+#include "hardware/gpio.h"
+
+static inline void uart_tx_program_init(PIO pio, uint sm, uint offset, uint pin, uint baud) {
+    // Drive the pin from this PIO, idling high (UART idle / stop level).
+    pio_sm_set_pins_with_mask(pio, sm, 1u << pin, 1u << pin);    // latch high
+    pio_sm_set_pindirs_with_mask(pio, sm, 1u << pin, 1u << pin); // output
+    pio_gpio_init(pio, pin);
+
+    pio_sm_config c = uart_tx_program_get_default_config(offset);
+    sm_config_set_out_pins(&c, pin, 1);
+    sm_config_set_sideset_pins(&c, pin);
+    sm_config_set_out_shift(&c, true, false, 32); // shift right (LSB first), no autopull
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+
+    float div = (float)clock_get_hz(clk_sys) / (8.0f * (float)baud);
+    sm_config_set_clkdiv(&c, div);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+
+// Blocking single-byte transmit.
+static inline void uart_tx_putc(PIO pio, uint sm, uint8_t b) {
+    pio_sm_put_blocking(pio, sm, (uint32_t)b);
+}
+%}

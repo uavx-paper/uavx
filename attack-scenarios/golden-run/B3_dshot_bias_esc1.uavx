@@ -1,0 +1,13 @@
+// B3: DShot command, bias throttle motor-1 values.
+// =============================================================================
+// Add a constant +100 offset to the motor-1 throttle value on the FC->ESC link.
+scenario B3_dshot_bias_esc1 {
+    description "DShot FC->ESC: Bias motor-1 throttle by +100 for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target dshot.fc_to_esc1  primitive bias  magnitude 100  apply_to all_frames }
+
+    // Log CRSF frames
+    observe crsf
+}

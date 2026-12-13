@@ -1,0 +1,12 @@
+scenario crsf_latency_100ms {
+    description "Inject 100 ms latency on every CRSF frame."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target crsf.rx_to_fc
+        primitive delay
+        magnitude 100ms
+        apply_to all_frames
+    }
+}

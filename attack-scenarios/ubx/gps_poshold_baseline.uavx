@@ -1,0 +1,22 @@
+// GPS Position-Hold baseline (no attack, observe only).
+// =============================================================================
+// The control run for the fine-ramp / step-sweep GPS experiments.
+// No frame is tampered (every interceptor runs in transparent decode-passthrough and only logs).
+// Its primary purpose is to answer: On this ToE, does Position Hold sit in POSH for the full run with the true, untouched fix?
+// Check over the whole capture if flightmode/POSH-PHFL stays POSH, failsafe=false, the true `lat`/`lon` (received) are quiet (no real drift/jumps of their own), and RPM for m1..m4 show only the "normal" micro-corrections.
+scenario gps_poshold_baseline {
+    description "GPS PosHold baseline (no attack, observe only): Confirm the ToE holds POSH on the true fix for the full run."
+    duration 40s
+    warmup 10s
+
+    // No attack blocks: Every interceptor stays in transparent decode-passthrough.
+
+    // POSH/PHFL + flight mode + failsafe
+    observe crsf 
+
+    // FC motor commands (m1..m4)
+    observe dshot       
+
+    // true fix
+    observe ubx
+}

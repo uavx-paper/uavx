@@ -1,0 +1,12 @@
+scenario ubx_scale_gspeed {
+    description "Halve the reported GPS ground speed (GPS->FC)."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target ubx.gps_to_fc.gspeed
+        primitive scale
+        magnitude 0.5
+        apply_to all_frames
+    }
+}

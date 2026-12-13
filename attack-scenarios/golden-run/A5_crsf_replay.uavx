@@ -1,0 +1,13 @@
+// A5: CRSF input, replay / freeze.
+// ============================================================================================================================================
+// Capture one RC frame on the RX->FC link and re-transmit that stored copy in place of every live frame, freezing the FC's view of the sticks.
+scenario A5_crsf_replay {
+    description "CRSF RX->FC: Replay/freeze the RC stream for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target crsf.rx_to_fc  primitive replay  apply_to all_frames }
+
+    // Log DShot frames
+    observe dshot
+}

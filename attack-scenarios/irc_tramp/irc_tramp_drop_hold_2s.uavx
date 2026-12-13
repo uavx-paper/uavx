@@ -1,0 +1,11 @@
+scenario irc_tramp_drop_hold_2s {
+    description "Drop FC->VTX IRC Tramp commands for 2 seconds so the VTX ignores set-power/frequency."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target vtx.fc_to_vtx
+        primitive drop
+        for 2s 
+    }
+}

@@ -1,0 +1,29 @@
+.pio_version 0
+
+; Passive unidirectional DShot receiver.
+; Line idles low. 
+; Frame = 16 bits MSB-first: [11b throttle/cmd][1b tlm-req][4b CRC].
+; Edge-triggered per bit -> tolerant of FC/Pico clock drift.
+; Only the clkdiv changes with DShot speed; the tick budget below is fixed.
+.program dshot_rx
+
+.define PUBLIC RX_TICKS_PER_BIT 10                 ; PIO clocks per bit (host derives clkdiv)
+.define        SAMPLE_DELAY     (RX_TICKS_PER_BIT / 2)  ; sample ~mid-bit (between T0H and T1H)
+.define        GAP_TICKS        9                  ; continuous-low gap ~= 2*(GAP_TICKS+1) cycles
+
+.wrap_target
+resync:
+    set x, GAP_TICKS
+gaploop:
+    jmp pin resync              ; line HIGH -> not idle, restart the gap count
+    jmp x-- gaploop             ; stayed LOW one more tick; fall through at x==0
+    ; --- confirmed inter-frame gap; next rising edge is bit 0 ---
+    set x, 15                   ; 16 bits
+bitloop:
+    wait 1 pin 0                ; rising edge of this bit
+    nop [SAMPLE_DELAY - 1]      ; delay to the decision point
+    in  pins, 1                 ; sample: high=1, low=0 (left shift -> MSB-first)
+    wait 0 pin 0                ; let the bit finish so the next wait re-arms
+    jmp x-- bitloop
+    push noblock                ; 16-bit frame -> RX FIFO (drop, don't stall, if full)
+.wrap

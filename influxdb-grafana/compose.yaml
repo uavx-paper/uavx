@@ -1,0 +1,51 @@
+services:
+  influxdb2:
+    image: influxdb:2
+    # user: '0'
+    restart: always
+    ports:
+      - 8086:8086
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME_FILE: /run/secrets/influxdb2-admin-username
+      DOCKER_INFLUXDB_INIT_PASSWORD_FILE: /run/secrets/influxdb2-admin-password
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN_FILE: /run/secrets/influxdb2-admin-token
+      DOCKER_INFLUXDB_INIT_ORG: uavx
+      DOCKER_INFLUXDB_INIT_BUCKET: groundtruth
+    secrets:
+      - influxdb2-admin-username
+      - influxdb2-admin-password
+      - influxdb2-admin-token
+    volumes:
+      - type: volume
+        source: influxdb2-config
+        target: /etc/influxdb2
+      - influxdb2-data:/var/lib/influxdb2
+      - ./influxdb2-init:/docker-entrypoint-initdb.d:ro
+  grafana:
+    image: grafana/grafana
+    # user: '0'
+    restart: always
+    depends_on:
+      - influxdb2
+    ports:
+      - 4000:3000
+    volumes:
+      - grafana-data:/var/lib/grafana 
+
+secrets:
+  influxdb2-admin-username:
+    file: ./.env.influxdb2-admin-username
+  influxdb2-admin-password:
+    file: ./.env.influxdb2-admin-password
+  influxdb2-admin-token:
+    file: ./.env.influxdb2-admin-token
+volumes:
+  influxdb2-data:
+  influxdb2-config:
+    driver: local 
+    driver_opts:
+      type: none
+      device: ./influxdb2-config
+      o: bind
+  grafana-data:

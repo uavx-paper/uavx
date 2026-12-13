@@ -1,0 +1,49 @@
+.pio_version 0
+
+; Unidirectional DShot transmitter used to re-emit a modified frame during an attack.
+; 16 bits, MSB-first, line idles LOW.
+; 40 SM cycles per bit: `clkdiv = clk_sys / (40 * bitrate)`.
+; The ESC samples mid-bit (~cycle 20): A 0 bit is high for ~14 cycles then low; a 1 bit is high for ~30 cycles (0.75 T) then low.
+; Both paths are padded to exactly 40 cycles so the bit rate stays constant.
+.program dshot_tx
+.side_set 1
+
+.wrap_target
+    out x, 1        side 0            ; 1  low  : bit latch / inter-bit low
+    nop             side 1 [12]       ; 13 high
+    jmp !x is0      side 1            ; 1  high (14 high so far); bit 0 -> is0
+    nop             side 1 [14]       ; 15 high (bit 1)
+    jmp bitend      side 1            ; 1  high (30 high total for a 1 bit)
+is0:
+    nop             side 0 [15]       ; 16 low (bit 0 tail)
+bitend:
+    nop             side 0 [8]        ; 9  low (shared tail) -> wraps to next bit
+.wrap
+
+% c-sdk {
+#include "hardware/clocks.h"
+
+static inline void dshot_tx_program_init(PIO pio, uint sm, uint offset, uint pin, uint kbitrate) {
+    pio_sm_set_pins_with_mask(pio, sm, 0, 1u << pin);        // latch low (DShot idle)
+    pio_sm_set_pindirs_with_mask(pio, sm, 1u << pin, 1u << pin); // output
+    pio_gpio_init(pio, pin);
+
+    pio_sm_config c = dshot_tx_program_get_default_config(offset);
+    sm_config_set_sideset_pins(&c, pin);
+    // MSB-first (shift left), autopull a 16-bit frame.
+    sm_config_set_out_shift(&c, false, true, 16);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+
+    float pio_hz = 40.0f * (float)kbitrate * 1000.0f;
+    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / pio_hz);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+
+// Sends one 16-bit DShot frame (MSB first).
+// The frame occupies the top 16 bits of the OSR so `out x,1` clocks the MSB out first.
+static inline void dshot_tx_send(PIO pio, uint sm, uint16_t frame16) {
+    pio_sm_put_blocking(pio, sm, ((uint32_t)frame16) << 16);
+}
+%}

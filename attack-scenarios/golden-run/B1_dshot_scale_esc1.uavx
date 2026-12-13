@@ -1,0 +1,13 @@
+// B1: DShot command, scale throttle values pertaining to motor 1.
+// =============================================================================
+// Scale motor-1 throttle on the FC->ESC1 link to 50 %. 
+scenario B1_dshot_scale_esc1 {
+    description "DShot FC->ESC: Scale motor-1 throttle to 0.5 for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target dshot.fc_to_esc1  primitive scale  magnitude 0.5  apply_to all_frames }
+
+    // Log CRSF frames
+    observe crsf
+}

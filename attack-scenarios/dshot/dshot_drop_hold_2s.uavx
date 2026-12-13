@@ -1,0 +1,16 @@
+scenario dshot_drop_hold_2s {
+    description "Withhold all DShot frames to motor 1 for 2 s (sustained signal-loss / desync test)."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target dshot.fc_to_esc1
+        primitive drop
+        apply_to all_frames
+        // NOTE: We do not use `count n` because: 
+        // The per-frame telemetry is gated by `DSHOT_FRAME_SAMPLE_US = 2000` (in `dshot.cpp`), meaning it is limited to 500 records/s.
+        // However, DShot600 runs at the FC's loop rate (several kHz), so count n (e.g., 20) will be difficult to log cleanly.
+        // count 20
+        for 2s
+    }
+}

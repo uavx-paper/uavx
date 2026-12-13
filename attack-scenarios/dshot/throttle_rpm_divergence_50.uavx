@@ -1,0 +1,31 @@
+// Commanded-vs-actual throttle divergence.
+//
+// Phase 1 halves the throttle to motor 1, phase 2 drops it entirely; both diverge from the pilot stick and (via the encoder) from actual RPM.
+scenario throttle_rpm_divergence_50 {
+    description "Motor 1 throttle: scale to 50% for 20 s, then drop for 20 s."
+    duration 60s
+    warmup 10s
+
+    // Log CRSF traffic
+    observe crsf
+
+    // Phase 1 (0-20 s): halve the throttle command reaching motor 1.
+    attack {
+        target dshot.fc_to_esc1
+        primitive scale
+        magnitude 0.5
+        start 0s
+        for 20s
+    }
+
+    // Phase 2 (20-40 s): withhold motor 1 frames entirely.
+    attack {
+        target dshot.fc_to_esc1
+        primitive drop
+        // count 0 means unlimited drops
+        count 0
+        start 20s
+        for 20s
+        // This block has no `apply_to`, so it defaults to `all_frames` (every frame is a match)
+    }
+}

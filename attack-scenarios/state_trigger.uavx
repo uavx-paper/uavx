@@ -1,0 +1,21 @@
+// Minimal state-trigger test to verify live-signal gating.
+// ========================================================
+scenario state_trigger {
+    description "State-trigger test: Scale motor-1 throttle to 0.35 only while RC throttle > 1200 ticks."
+    duration 60s
+    warmup 10s
+
+    // Live condition: True while the RC throttle channel is above 1200 ticks.
+    trigger throttle_high {
+        source crsf.rx_to_fc
+        when crsf.rx_to_fc.throttle > 1200
+    }
+
+    // Scale motor-1 throttle to 0.35, gated only by `throttle_high`.
+    attack {
+        target dshot.fc_to_esc1
+        primitive scale
+        magnitude 0.35
+        when throttle_high
+    }
+}

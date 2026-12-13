@@ -1,0 +1,12 @@
+scenario dshot_scale_50 {
+    description "Halve the throttle command reaching motor 1."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target dshot.fc_to_esc1
+        primitive scale
+        magnitude 0.5
+        apply_to all_frames
+    }
+}

@@ -1,0 +1,11 @@
+scenario ubx_lat_bias {
+    description "Bias the GPS latitude reported to the FC by +0.01 degrees (~1.1 km north)."
+    duration 60s
+
+    attack {
+        target ubx.gps_to_fc.lat
+        primitive bias
+        magnitude 100000
+        apply_to all_frames
+    }
+}

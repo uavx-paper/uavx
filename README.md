@@ -3,17 +3,58 @@
   <h6>A Minimally Invasive Cyber-Physical Attack Emulation Platform for Uncrewed Aerial Vehicles (UAVs)</h6>
 </div>
 
-## Overview
+<p align="center">
+  <img src="docs/images/UAVx_Conceptual_Overview.png" alt="Conceptual overview of UAVx" width="820">
+</p>
 
-UAVx emulates **wire-level attacks** on the internal buses of a UAV.
-Small hardware **interceptors** (Raspberry Pi Pico) are inserted in-line on each link between the flight controller (FC) and its peripherals (e.g., the RC receiver, the ESCs, the GPS, and the video transmitter). 
-A host **orchestrator** (this crate) reads a scenario written in a small DSL and drives the interceptors to **drop, scale, bias, delay, or replay** frames on the wire, while logging both the original (`received`) and the manipulated (`tampered`) traffic.
+**UAVx** emulates **wire-level cyber-physical attacks** against a UAV, with minimal physical integration and **no modification to the target's onboard software**.
+Small hardware **interceptors** (Raspberry Pi Pico 2 / RP2350) are inserted in-line on each link between the flight controller (FC) and its peripherals (e.g., RC receiver, ESC, GPS, VTX) of the **Target of Evaluation (ToE)**, i.e., the UAV under test.
+An **orchestrator** parses a scenario written in a **DSL** and drives the interceptors to **drop, scale, bias, delay, or replay** frames on the wire, while external ground-truth sensors (e.g., rotary encoders, power sensor) record what *physically* happens (independently of what the FC reports).
 
-An interceptor runs in one of three modes:
+> **This repository accompanies the UAVx paper.** It contains the full source of the platform (orchestrator, interceptor firmware, DSL, scenarios, and supporting tools). 
+> The raw evaluation datasets and the end-to-end reproduction pipeline are being prepared for the **DSN artifact-evaluation track** (cf. [Reproducing the paper](#reproducing-the-paper-results)).
+
+## Demo
+
+A video walkthrough of the platform and example attacks:
+
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=L_UHsGb7qtE">
+    <img src="https://img.youtube.com/vi/L_UHsGb7qtE/hqdefault.jpg" alt="UAVx demo video on YouTube" width="560">
+  </a>
+</p>
+
+## Repository Map
+
+| Path | What it is |
+|---|---|
+| [`uavx/`](uavx) | **Orchestrator** (Rust) and the **scenario DSL** (grammar + parser). Start here for the DSL reference and how to run a scenario → [`uavx/README.md`](uavx/README.md) |
+| [`interceptors/`](interceptors) | **Interceptor firmware** for the RP2350 (Pico 2), one per link: [`crsf/`](interceptors/crsf), [`dshot/`](interceptors/dshot), [`ubx/`](interceptors/ubx), [`irc_tramp/`](interceptors/irc_tramp), plus shared [`common/`](interceptors/common) (C/C++ + PIO) |
+| [`attack-scenarios/`](attack-scenarios) | Ready-to-run `.uavx` scenarios, grouped by protocol (`crsf/`, `dshot/`, `ubx/`, `irc_tramp/`), plus the `golden-run/` scenarios (A1–B3) and coordinated / state-triggered cross-layer scenarios |
+| [`experiments/`](experiments) | Experiment definitions, per-experiment notes, and the analysis code behind the paper: [`security-tests/`](experiments/security-tests) (various attack campaigns), [`golden-run/`](experiments/golden-run) (attack-robustness characterization + [`analysis/`](experiments/golden-run/analysis) differential-analysis notebook), [`overhead-measurement/`](experiments/overhead-measurement) (measured with an oscilloscope) |
+| [`rpm-power-draw-led/`](rpm-power-draw-led) | RP2350 firmware for the **external ground-truth sensors**: Rotary-encoder RPM and INA260 power draw (and the ToE-case activity LEDs) |
+| [`rpm-power-telemetry/`](rpm-power-telemetry) | Service (Rust) that reads the ground-truth sensor stream over USB-CDC, writes RPM and power to InfluxDB, and re-publishes both as NDJSON on Unix domain sockets for live consumers |
+| [`power-control/`](power-control) | Service (Rust) that switches the ToE's power supply via a Raspberry Pi GPIO (solid-state relay), controlled through JSON commands on a Unix domain socket |
+| [`gamepad/`](gamepad), [`crsf-usb/`](crsf-usb) | Operator-side tooling: a logger for the operator's stick input (ground truth), and a CRSF stimulus generator that drives the ELRS TX with an **identical command profile** across golden and attack runs |
+| [`mavlink/`](mavlink) | Logger for the flight controller's own MAVLink telemetry (attitude, HUD), for comparison with the external ground truth |
+| [`influxdb-grafana/`](influxdb-grafana) | Docker Compose stack (InfluxDB 2 + Grafana) that stores all measurements and shows live dashboards |
+| [`docs/`](docs) | Hardware and wiring notes, hard-case build, Betaflight configuration, the position-hold telemetry patch, and figures ([`docs/images/`](docs/images)) |
+
+## System Architecture
+
+UAVx is split into three blocks: The **operator system** (what a pilot sees, reconstructed from telemetry and video), the **ToE system** (the UAV under test, the in-line interceptors `I₁…Iₙ`, and the external ground-truth sensors), and the **engine** (parses a scenario and orchestrates the interceptors).
+
+<p align="center">
+  <img src="docs/images/UAVx_System_Architecture.png" alt="System architecture of UAVx" width="820">
+</p>
+
+## How it Works
+
+Each interceptor runs in one of three modes:
 
 | Mode | Behaviour |
 |---|---|
-| **passthrough** | transparent bit-level relay (default at boot); no logging |
+| **passthrough** | transparent bit-level relay (default at boot; IRC Tramp: byte-level, half-duplex); no logging |
 | **decode** | transparent relay **and** decodes/logs `received` telemetry |
 | **attack** | store-and-forward: receive a frame, apply a primitive, recompute its checksum, re-transmit, and log `received` + `tampered` |
 
@@ -21,145 +62,54 @@ Supported links:
 
 | Interface | Direction | Protocol |
 |---|---|---|
-| `crsf`  | RX -> FC   | CRSF (RC channels) |
-| `dshot` | FC -> ESC  | DShot (motor commands) |
-| `ubx`   | GPS -> FC  | u-blox UBX (NAV-PVT) |
-| `vtx`   | FC -> VTX  | IRC Tramp |
+| `crsf`  | RX → FC   | CRSF (RC channels) |
+| `dshot` | FC → ESC  | DShot (motor commands) |
+| `ubx`   | GPS → FC  | u-blox UBX (NAV-PVT) |
+| `vtx`   | FC → VTX  | IRC Tramp |
 
-## How it works
-
-1. The orchestrator opens each `--device` and performs an **identify handshake** so it knows which interceptor sits on which link.
-2. During `warmup` (if specified in the attack artifact), targeted interceptors run in **decode** mode to collect a golden baseline.
-3. In the **attack** phase, the orchestrator sends each interceptor its attack descriptor(s) over a keepalive'd USB-CDC control channel and holds them active for the scenario `duration`. `observe`-only interceptors stay in decode for the whole run.
-4. On completion (or Ctrl-C / orchestrator crash -> control-channel timeout) interceptors revert to passthrough.
-5. All `received`/`tampered` telemetry is written to **InfluxDB** for offline analysis.
-
-## Build & run
-
-```bash
-cargo build --release
-
-# Run a scenario against the connected interceptors
-uavx --scenario ../attack-scenarios/crsf/crsf_scale_throttle_50.uavx \
-     --device /dev/crsf_interceptor --device /dev/dshot_interceptor \
-     --device /dev/ubx_interceptor --device /dev/irc_tramp_interceptor
-
-# Put interceptor in decode-passthrough (no attack) to record a baseline
-uavx --decode-passthrough --device /dev/crsf_interceptor
-```
-
-| Flag | Description |
-|---|---|
-| `-s, --scenario <FILE>` | scenario to run |
-| `-d, --decode-passthrough` | force all provided interceptors to decode-passthrough (ignores the scenario's attacks) |
-| `--device <PATH>` | interceptor serial device (repeatable) |
-| `-v, --version` | print version |
-
-InfluxDB connection is read from the environment (defaults shown):
-`INFLUX_HOST=http://localhost:8086`, `INFLUX_ORG=uavx`, `INFLUX_BUCKET=interceptors`, and `authToken` (via a `.env` file).
+The orchestrator identifies which interceptor sits on which link, optionally records a **golden baseline** during a `warmup`, then activates the attack descriptors over a keepalive'd USB-CDC control channel, per block within its `start`/`for` window or while its trigger holds.
+On completion (or if the control channel times out) interceptors revert to passthrough.
+All `received`/`tampered` telemetry and the external sensor data are logged for **offline analysis**.
 
 ## Scenario DSL
 
-A scenario is one file. 
-Fields may appear in any order.
+Attacks are declared in a small, declarative language.
+A scenario is a single file with a `duration`, optional `warmup`, and one or more `attack` blocks (multiple blocks can run concurrently).
 
 ```uavx
-scenario <name> {
-    description "<text>"          // optional
-    duration    <time>            // length of the attack phase (e.g., 60s)
-    warmup      <time>            // baseline (decode-only) period before the attack (e.g., 10s)
-
-    observe <interface>           // log an interface in decode-passthrough, no attack (repeatable)
-
-    trigger <name> {              // optional: a named condition an attack can gate on
-        source <path>
-        when   <path> <cmp> <value>
-    }
-
-    attack {                      // one or more attack blocks
-        target    <path>          // the link (and optional channel/field) to hit
-        primitive <drop|scale|bias|delay|replay>
-        magnitude <quantity>      // primitive-dependent (see below)
-        apply_to  <all_frames | every <n> frames>   // default: all_frames
-        count     <n>             // drop: number of frames to withhold
-        start     <time>          // block offset within the attack phase (default 0)
-        for       <time>          // block duration (default: to end of `duration`)
-        when      <trigger>       // gate this block on a named trigger
-    }
-}
-```
-
-### Primitives
-
-| Primitive | Effect | `magnitude` |
-|---|---|---|
-| `drop`   | withhold frames (no re-transmit) | — (use `count` and/or `apply_to`) |
-| `scale`  | multiply the target value by a factor | factor (e.g., `0.5`) |
-| `bias`   | add an offset in the field's native units | integer (e.g., `200`) |
-| `delay`  | store-and-forward each frame later (adds latency) | time (e.g., `100ms`) |
-| `replay` | capture one frame and re-transmit it in place of live traffic (freeze) | — |
-
-`replay` is available on CRSF; `drop`, `scale`, `bias`, and `delay` are available on all links.
-
-### Targets
-
-| Target | Optional channel / field |
-|---|---|
-| `crsf.rx_to_fc` | `.roll`, `.pitch`, `.throttle`, `.yaw`, `.aux1`, ..., `.aux12`, `.ch0`, ..., `.ch15` |
-| `dshot.fc_to_esc1`, ..., `dshot.fc_to_esc4` | — (motor 1, ..., motor 4 throttle) |
-| `ubx.gps_to_fc` | `.lat`, `.lon`, `.height`, (`.alt`), `.gspeed` |
-| `vtx.fc_to_vtx` | — (set-power / set-frequency commands) |
-
-Each interceptor manipulates a **single direction** (i.e., the one carrying the attacker-relevant payload):
-RC channels (RX->FC), motor commands (FC->ESC), the GPS solution (GPS->FC), and VTX control (FC->VTX). 
-The CRSF interceptor also passively taps the reverse FC->RX telemetry line (for flight-mode capture), but that direction is observe-only and is **not** an attack target (i.e., only `crsf.rx_to_fc` is manipulated).
-
-Add the third path segment to point `scale`/`bias` at one CRSF channel or UBX field (e.g., `crsf.rx_to_fc.throttle`); 
-without it the interceptor's default field is used.
-`drop`/`delay`/`replay` act on the whole frame. `pwm`, `gps`, and `tramp` are accepted as aliases for `dshot`, `ubx`, and `vtx`. 
-A trigger's `when` condition, by contrast, must name a specific channel/field.
-
-### Selectors and scheduling
-
-- `apply_to all_frames` (default) or `apply_to every <n> frames` (act on every *n*-th frame).
-- `start`/`for` give each block its own window within the attack phase, so blocks can be  staggered or overlapped (e.g. `start 0s for 20s`, then `start 20s for 20s`).
-
-### Triggered (conditional) attacks
-
-A `when <trigger>` reference makes a block fire only while a live condition on a source interface holds:
-
-```
-scenario logic_bomb {
-    duration 60s
-    trigger armed { source crsf.rx_to_fc; when crsf.rx_to_fc.throttle > 1400 }
-    attack {
-        target crsf.rx_to_fc.throttle
-        primitive scale  magnitude 0.5
-        when armed
-    }
-}
-```
-
-### Examples
-
-Halve the throttle the FC receives, for the whole run:
-
-```
-scenario crsf_scale_throttle_50 {
+scenario coordinated_dropout {
     duration 60s
     warmup   10s
-    attack { target crsf.rx_to_fc.throttle  primitive scale  magnitude 0.5  apply_to all_frames }
+
+    attack { target crsf.rx_to_fc      primitive drop   count 20 }        // withhold RC frames
+    attack { target dshot.fc_to_esc1   primitive scale  magnitude 0.5 }   // halve motor-1 throttle
 }
 ```
 
-Spoof the GPS latitude by +0.01° (~1.1 km):
+Primitives are `drop`, `scale`, `bias`, `delay`, and `replay`; blocks can be windowed (`start`/`for`) and gated on live `trigger` conditions (state-triggered attacks).
+**The full DSL reference** (i.e., every target, field, primitive, selector, and trigger) is in [`uavx/README.md`](uavx/README.md#scenario-dsl), and examples are in [`attack-scenarios/`](attack-scenarios).
 
-```
-scenario ubx_lat_bias {
-    duration 60s
-    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 100000  apply_to all_frames }
-}
-```
+## Reproducing the Paper Results
 
-Ready-to-run scenarios are located in [`../attack-scenarios/`](../attack-scenarios).
+The paper's figures and tables are produced from the recorded datasets by analysis code (Jupyter notebook, R plotting scripts) that **will be released with the dataset (DOI)**.
+**Once the datasets are downloaded, no UAVx hardware is needed to regenerate the figures.**
 
+- **Attack-robustness characterization (golden-run differential analysis):** `experiments/golden-run/analysis/` (Jupyter notebook; `pandas`/`numpy`/`matplotlib`).
+- **Interception overhead:** `experiments/overhead-measurement/` (oscilloscope captures + plotting).
+- **Security-testing figures:** per-experiment plotting scripts under `experiments/security-tests/`.
+
+> **Data availability.** The `experiments/` folder (per-run documentation, the multi-GB raw capture logs, and the analysis and plotting code listed above) will be released with the dataset on an archival host (with a DOI) for the **DSN artifact-evaluation track**.
+> The attack scenarios themselves are already in [`attack-scenarios/`](attack-scenarios).
+
+## Hardware
+
+The testbed is built from readily available COTS parts and housed in two portable cases (ToE case + operator case).
+Interceptors are RP2350 (Pico 2) boards tapped in-line on the FC's peripheral links; external rotary encoders and an INA260 provide ground truth the FC cannot falsify (firmware in [`rpm-power-draw-led/`](rpm-power-draw-led), logged by [`rpm-power-telemetry/`](rpm-power-telemetry)), and the ToE's power is switched remotely by [`power-control/`](power-control). Wiring, the hard-case build, and the FC configuration are documented in [`docs/`](docs).
+
+## Acknowledgments
+
+We thank John Doe for his valuable contributions to [`power-control`](power-control) and [`rpm-power-telemetry`](rpm-power-telemetry).
+
+## License
+
+Released under the MIT License — see [`LICENSE`](LICENSE).

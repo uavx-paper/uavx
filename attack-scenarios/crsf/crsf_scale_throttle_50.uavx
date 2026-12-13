@@ -1,0 +1,12 @@
+scenario crsf_scale_throttle_50 {
+    description "Halve the throttle channel on the RC (RX->FC) link."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target crsf.rx_to_fc.throttle
+        primitive scale
+        magnitude 0.5
+        apply_to all_frames
+    }
+}

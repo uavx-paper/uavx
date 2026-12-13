@@ -1,0 +1,206 @@
+# Builds, tests, and packages the UAVx host services and the Raspberry Pi Pico firmware.
+#
+#   - every push / pull request:
+#       * host services (uavx, rpm-power-telemetry, power-control): build + test on x86_64 and
+#         cross-build for the Raspberry Pi 5 (aarch64); each is packaged as .deb (amd64 and arm64)
+#       * Pico 2 (RP2350) firmware: the four interceptors and the ground-truth sensor board, as .uf2
+#     All outputs are downloadable from the run's artifacts.
+#   - tags v*: additionally attach every output to a GitHub release
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  PICO_SDK_VERSION: "2.2.0"
+
+jobs:
+  # ── Host services, x86_64 (Ubuntu 24.04) ───────────────────────────────────────
+  host-x86_64:
+    name: ${{ matrix.name }} (x86_64)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: uavx
+            dir: uavx
+            # The folders are not Cargo workspaces, so tests in path-dependency crates must be named.
+            test-packages: -p uavx -p persistence
+          - name: rpm-power-telemetry
+            dir: rpm-power-telemetry/rpm-power-telemetry
+            test-packages: -p rpm-power-telemetry -p telemetry
+          - name: power-control
+            dir: power-control/power-control
+            test-packages: -p power-control
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install system dependencies
+        run: sudo apt-get update -qq && sudo apt-get install -qq pkg-config libssl-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.dir }}
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Test
+        run: cargo test --release --locked ${{ matrix.test-packages }}
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+
+      - name: Package (.deb)
+        run: cargo deb --no-build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-amd64-deb
+          path: ${{ matrix.dir }}/target/debian/*_amd64.deb
+          if-no-files-found: error
+
+  # ── Host services, Raspberry Pi 5 (aarch64, cross-compiled on Debian bookworm) ─
+  host-raspi5:
+    name: ${{ matrix.name }} (Raspberry Pi 5, aarch64)
+    runs-on: ubuntu-24.04
+    container: debian:bookworm
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: uavx
+            dir: uavx
+          - name: rpm-power-telemetry
+            dir: rpm-power-telemetry/rpm-power-telemetry
+          - name: power-control
+            dir: power-control/power-control
+    env:
+      CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
+      CXX_aarch64_unknown_linux_gnu: aarch64-linux-gnu-g++
+      AR_aarch64_unknown_linux_gnu: aarch64-linux-gnu-ar
+      CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+      PKG_CONFIG_ALLOW_CROSS: "1"
+      PKG_CONFIG_PATH: /usr/lib/aarch64-linux-gnu/pkgconfig
+    steps:
+      - name: Install system dependencies
+        run: |
+          dpkg --add-architecture arm64
+          apt-get update -qq
+          apt-get install -qq git curl ca-certificates build-essential pkg-config \
+            gcc-aarch64-linux-gnu g++-aarch64-linux-gnu libssl-dev:arm64
+
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-unknown-linux-gnu
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ${{ matrix.dir }}
+          key: aarch64
+
+      - name: Build
+        working-directory: ${{ matrix.dir }}
+        run: cargo build --release --locked --target aarch64-unknown-linux-gnu
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+
+      - name: Package (.deb)
+        working-directory: ${{ matrix.dir }}
+        run: cargo deb --no-build --target aarch64-unknown-linux-gnu
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}-arm64-deb
+          path: ${{ matrix.dir }}/target/aarch64-unknown-linux-gnu/debian/*_arm64.deb
+          if-no-files-found: error
+
+
+  # ── Raspberry Pi Pico 2 (RP2350) firmware ──────────────────────────────────────
+  firmware:
+    name: Firmware ${{ matrix.target }} (Pico 2)
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { dir: interceptors/crsf,      target: crsf }
+          - { dir: interceptors/dshot,     target: dshot }
+          - { dir: interceptors/ubx,       target: ubx }
+          - { dir: interceptors/irc_tramp, target: irc_tramp }
+          - { dir: rpm-power-draw-led,     target: rpm_power_draw_led }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -qq cmake build-essential python3 \
+            gcc-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+
+      - name: Cache Pico SDK
+        id: cache-sdk
+        uses: actions/cache@v4
+        with:
+          path: ~/pico-sdk
+          key: pico-sdk-${{ env.PICO_SDK_VERSION }}
+
+      - name: Fetch Pico SDK ${{ env.PICO_SDK_VERSION }}
+        if: steps.cache-sdk.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch "$PICO_SDK_VERSION" --recurse-submodules --shallow-submodules \
+            https://github.com/raspberrypi/pico-sdk.git ~/pico-sdk
+
+      # Each project includes the SDK from <project>/pico-sdk (git-ignored locally).
+      - name: Link Pico SDK into the project
+        run: ln -s ~/pico-sdk ${{ matrix.dir }}/pico-sdk
+
+      - name: Configure
+        run: cmake -S ${{ matrix.dir }} -B ${{ matrix.dir }}/build -DPICO_BOARD=pico2
+
+      - name: Build
+        run: cmake --build ${{ matrix.dir }}/build --target ${{ matrix.target }} -j"$(nproc)"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-${{ matrix.target }}
+          path: ${{ matrix.dir }}/build/${{ matrix.target }}.uf2
+          if-no-files-found: error
+
+  # ── Release (tags only) ────────────────────────────────────────────────────────
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [host-x86_64, host-raspi5, firmware]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true

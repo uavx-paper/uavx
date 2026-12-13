@@ -1,0 +1,7 @@
+scenario seq_scale_test {
+    duration 60s
+    warmup 10s
+    observe crsf
+    attack { target dshot.fc_to_esc1  primitive scale  magnitude 0.5   start 0s   for 20s }
+    attack { target dshot.fc_to_esc1  primitive scale  magnitude 0.25  start 20s  for 20s }
+}

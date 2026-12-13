@@ -1,0 +1,11 @@
+scenario crsf_drop_20 {
+    description "Drop 20 CRSF (RX->FC) frames."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target crsf.rx_to_fc
+        primitive drop
+        count 20
+    }
+}

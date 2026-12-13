@@ -1,0 +1,30 @@
+// Latent, state-triggered logic bomb: A momentary trigger inflicts persistent, asymmetric damage across two channels.
+// ===================================================================================================================
+// The payload lies dormant on the wire and fires the instant the pilot commands a climb (RC throttle > 1400 ticks)
+scenario coordinated_dropout_state_triggered {
+    description "Latent state-triggered logic bomb: On a brief throttle > 1400 climb, scale RC throttle 0.5 and drop motor-1 DShot frames."
+    duration 60s
+    warmup 10s
+
+    // Latent trigger: Fires when the pilot commands high throttle.
+    trigger climb {
+        source crsf.rx_to_fc
+        when crsf.rx_to_fc.throttle > 1400
+    }
+
+    // (1) Halve the commanded throttle while climbing. 
+    attack {
+        target crsf.rx_to_fc.throttle
+        primitive scale
+        magnitude 0.5
+        when climb
+    }
+
+    // (2) Withhold DShot frames pertaining to motor 1 while climbing.
+    attack {
+        target dshot.fc_to_esc1
+        primitive drop
+        count 0
+        when climb
+    }
+}

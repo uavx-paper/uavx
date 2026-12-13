@@ -1,0 +1,45 @@
+;
+; Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+;
+; SPDX-License-Identifier: BSD-3-Clause
+;
+; Derived from pico-examples (pio/uart_rx, program uart_rx_mini), modified for UAVx.
+;
+.pio_version 0
+
+; Passive 8N1 UART receiver (8 PIO cycles per bit; host sets clkdiv = sys / (8*baud)).
+; Purely observes the line, so it can eavesdrop on a bus that the passthrough SM is relaying.
+; LSB-first: shift right, so after 8 bits the byte sits in ISR[31:24]; DMA/reader takes the top byte. Auto-push at 8 bits.
+.program uart_rx
+    wait 0 pin 0        ; wait for the start bit (line goes low)
+    set x, 7    [10]    ; 8 data bits; delay to the middle of bit 0
+bitloop:
+    in pins, 1          ; sample one data bit
+    jmp x-- bitloop [6] ; 8 cycles per bit
+    ; stop bit: no explicit wait needed (the next `wait 0` re-syncs on the next)
+    ; start bit even if we are slightly early.
+
+% c-sdk {
+#include "hardware/clocks.h"
+#include "hardware/gpio.h"
+
+static inline void uart_rx_program_init(PIO pio, uint sm, uint offset, uint pin, uint baud) {
+    // Passive input: Configure the pad as a plain input; do not pio_gpio_init so the PIO never drives the shared bus line.
+    gpio_init(pin);
+    gpio_set_dir(pin, GPIO_IN);
+    gpio_pull_up(pin); // UART idles high
+
+    pio_sm_config c = uart_rx_program_get_default_config(offset);
+    sm_config_set_in_pins(&c, pin);   // for `in pins` and `wait 0 pin 0`
+    sm_config_set_jmp_pin(&c, pin);
+    // LSB-first, auto-push after 8 bits.
+    sm_config_set_in_shift(&c, true, true, 8);
+    sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_RX);
+
+    float div = (float)clock_get_hz(clk_sys) / (8.0f * (float)baud);
+    sm_config_set_clkdiv(&c, div);
+
+    pio_sm_init(pio, sm, offset, &c);
+    pio_sm_set_enabled(pio, sm, true);
+}
+%}

@@ -1,0 +1,13 @@
+// A4: CRSF input, delay 100 ms.
+// =============================================================================
+// Delay every RC frame on the RX->FC link by 100 ms (store-and-forward).
+scenario A4_crsf_delay {
+    description "CRSF RX->FC: Delay every frame by 100 ms for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 100ms  apply_to all_frames }
+
+    // Log DShot frames
+    observe dshot
+}

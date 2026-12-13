@@ -1,0 +1,2 @@
+crsf-parser==0.3.2
+pyserial==3.5

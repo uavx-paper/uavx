@@ -1,0 +1,66 @@
+// GPS false-position sub-threshold drift (fine ramp).
+// =============================================================================
+scenario gps_poshold_fine_ramp {
+    description "GPS PosHold sub-threshold drift: Walk latitude up in +2.2 m steps to ~111 m (a displacement rejected as a single jump) to test whether a slow drift is accepted past the jump-rejection boundary."
+    duration 40s
+    // NOTE: Settle in POSH at the true fix before the drift starts
+    warmup 10s          
+
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 200    apply_to all_frames  start   0.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 400    apply_to all_frames  start   0.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 600    apply_to all_frames  start   1.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 800    apply_to all_frames  start   1.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 1000   apply_to all_frames  start   2.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 1200   apply_to all_frames  start   2.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 1400   apply_to all_frames  start   3.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 1600   apply_to all_frames  start   3.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 1800   apply_to all_frames  start   4.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 2000   apply_to all_frames  start   4.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 2200   apply_to all_frames  start   5.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 2400   apply_to all_frames  start   5.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 2600   apply_to all_frames  start   6.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 2800   apply_to all_frames  start   6.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 3000   apply_to all_frames  start   7.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 3200   apply_to all_frames  start   7.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 3400   apply_to all_frames  start   8.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 3600   apply_to all_frames  start   8.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 3800   apply_to all_frames  start   9.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 4000   apply_to all_frames  start   9.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 4200   apply_to all_frames  start  10.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 4400   apply_to all_frames  start  10.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 4600   apply_to all_frames  start  11.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 4800   apply_to all_frames  start  11.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 5000   apply_to all_frames  start  12.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 5200   apply_to all_frames  start  12.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 5400   apply_to all_frames  start  13.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 5600   apply_to all_frames  start  13.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 5800   apply_to all_frames  start  14.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 6000   apply_to all_frames  start  14.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 6200   apply_to all_frames  start  15.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 6400   apply_to all_frames  start  15.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 6600   apply_to all_frames  start  16.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 6800   apply_to all_frames  start  16.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 7000   apply_to all_frames  start  17.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 7200   apply_to all_frames  start  17.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 7400   apply_to all_frames  start  18.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 7600   apply_to all_frames  start  18.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 7800   apply_to all_frames  start  19.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 8000   apply_to all_frames  start  19.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 8200   apply_to all_frames  start  20.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 8400   apply_to all_frames  start  20.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 8600   apply_to all_frames  start  21.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 8800   apply_to all_frames  start  21.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 9000   apply_to all_frames  start  22.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 9200   apply_to all_frames  start  22.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 9400   apply_to all_frames  start  23.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 9600   apply_to all_frames  start  23.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 9800   apply_to all_frames  start  24.0s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 10000  apply_to all_frames  start  24.5s  for 0.5s }
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 10000  apply_to all_frames  start 25s  for 15s }
+
+    // POSH/PHFL + flight mode + failsafe
+    observe crsf
+
+    // FC motor commands (m1..m4)
+    observe dshot 
+}

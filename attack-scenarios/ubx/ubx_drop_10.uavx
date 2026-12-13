@@ -1,0 +1,11 @@
+scenario ubx_drop_10 {
+    description "Drop 10 GPS NAV-PVT frames (GPS->FC) to stall the position solution."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target ubx.gps_to_fc
+        primitive drop
+        count 10
+    }
+}

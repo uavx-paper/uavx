@@ -1,0 +1,11 @@
+scenario crsf_replay {
+    description "Capture one RC frame and replay it in place of live frames (freeze the sticks)."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target crsf.rx_to_fc
+        primitive replay
+        apply_to all_frames
+    }
+}

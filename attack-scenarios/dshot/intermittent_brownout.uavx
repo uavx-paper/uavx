@@ -1,0 +1,12 @@
+scenario intermittent_brownout {
+  description "Scale ESC1 throttle on every 2nd DShot frame."
+  duration 60s
+  warmup 10s
+
+  attack {
+    target dshot.fc_to_esc1
+    primitive scale
+    magnitude 0.6
+    apply_to every 2 frames
+  }
+}

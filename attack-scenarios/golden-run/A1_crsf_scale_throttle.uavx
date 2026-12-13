@@ -1,0 +1,13 @@
+// A1: CRSF input, scale throttle.
+// =============================================================================
+// Attenuate the pilot's throttle channel on the RX->FC link to 70 %. 
+scenario A1_crsf_scale_throttle {
+    description "CRSF RX->FC: Scale throttle to 0.7 for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target crsf.rx_to_fc.throttle  primitive scale  magnitude 0.7  apply_to all_frames }
+
+    // Log DShot frames
+    observe dshot
+}

@@ -1,0 +1,22 @@
+// GPS false-position acceptance boundary (step sweep).
+// =============================================================================
+scenario gps_poshold_step_sweep {
+    description "GPS PosHold false-position STEP sweep: Bias latitude in ascending jumps (3.3 m..3.3 km) to map the corrective motor response and the rejection boundary."
+    duration 112s
+    // NOTE: Settle in POSH at the true fix before the drift starts
+    warmup 10s
+
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 300     apply_to all_frames  start 0s   for 8s }  // ~3.3 m
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 1000    apply_to all_frames  start 16s  for 8s }  // ~11 m
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 3000    apply_to all_frames  start 32s  for 8s }  // ~33 m
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 10000   apply_to all_frames  start 48s  for 8s }  // ~111 m
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 30000   apply_to all_frames  start 64s  for 8s }  // ~334 m
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 100000  apply_to all_frames  start 80s  for 8s }  // ~1.11 km
+    attack { target ubx.gps_to_fc.lat  primitive bias  magnitude 300000  apply_to all_frames  start 96s  for 8s }  // ~3.34 km
+
+    // FC motor commands (m1..m4)
+    observe dshot
+
+    // POSH/PHFL + flight mode + failsafe
+    observe crsf
+}

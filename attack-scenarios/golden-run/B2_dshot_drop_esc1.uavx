@@ -1,0 +1,13 @@
+// B2: DShot command, drop motor-1 throttle every 2nd frame.
+// =============================================================================
+// Drop every 2nd motor-1 command frame on the FC->ESC1 link.
+scenario B2_dshot_drop_esc1 {
+    description "DShot FC->ESC: Drop every 2nd motor-1 frame for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target dshot.fc_to_esc1  primitive drop  apply_to every 2 frames }
+
+    // Log CRSF frames
+    observe crsf
+}

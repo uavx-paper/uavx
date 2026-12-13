@@ -1,0 +1,12 @@
+scenario dshot_latency_100ms {
+    description "Inject 100 ms latency on every DShot frame to motor 1."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target dshot.fc_to_esc1
+        primitive delay
+        magnitude 100ms
+        apply_to all_frames
+    }
+}

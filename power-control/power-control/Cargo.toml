@@ -1,0 +1,44 @@
+[package]
+name = "power-control"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Anonymous"]
+description = "A service that switches the UAV's power supply via a Raspberry Pi GPIO pin, controlled over a Unix domain socket"
+readme = "../README.md"
+
+[dependencies]
+power-control-shared = { version = "0.1.0", path = "../power-control-shared/crates/power-control-shared/" }
+
+tokio = { version = "1", features = ["full"] }
+rppal = "0.22.1"
+tracing = "0.1"
+tracing-subscriber = "0.3"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.149"
+
+[package.metadata.generate-rpm]
+assets = [
+  { source = "target/release/power-control", dest = "/usr/bin/power-control", mode = "0755" },
+  { source = "../../LICENSE", dest = "/usr/share/doc/power-control/LICENSE", doc = true, mode = "0644" },
+  { source = "../README.md", dest = "/usr/share/doc/power-control/README.md", doc = true, mode = "0644" },
+]
+
+[package.metadata.deb]
+assets = [
+  [
+    "target/release/power-control",
+    "/usr/bin/power-control",
+    "755",
+  ],
+  [
+    "../../LICENSE",
+    "/usr/share/doc/power-control/LICENSE",
+    "644",
+  ],
+  [
+    "../README.md",
+    "/usr/share/doc/power-control/README.md",
+    "644",
+  ],
+]

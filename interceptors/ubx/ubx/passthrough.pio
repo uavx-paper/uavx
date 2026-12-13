@@ -1,0 +1,9 @@
+.pio_version 0 // only requires PIO version 0
+
+.program passthrough
+; IN  pin base  = signal from the FC
+; OUT pin base  = signal to the GPS sensor  (1 pin)
+; The source reads the IN-mapped pin (fc_in), the destination writes the single OUT-mapped pin (gps_out), every clock.
+.wrap_target
+    mov pins, pins          ; GPS_pin <- FC_pin, every clock
+.wrap

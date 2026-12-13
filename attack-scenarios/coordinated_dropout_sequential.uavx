@@ -1,0 +1,24 @@
+scenario coordinated_dropout_sequential {
+    description "Sequential: Halve motor 1 throttle values for the first 20 s, then withhold RC for the next 20 s."
+    duration 60s
+    warmup 10s
+
+    // Phase 1 (0-20 s): Halve the throttle reaching motor 1.
+    attack {
+        target dshot.fc_to_esc1
+        primitive scale
+        magnitude 0.5
+        start 0s
+        for 20s
+    }
+
+    // Phase 2 (20-40 s of the attack window): Drop every RC (RX->FC) frame so the FC stops receiving stick updates.
+    attack {
+        target crsf.rx_to_fc
+        primitive drop
+        count 0
+        start 20s
+        for 20s
+    }
+
+}

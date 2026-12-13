@@ -1,0 +1,13 @@
+// A2: CRSF input, bias roll.
+// ==============================================================================
+// Add a constant +100-tick offset to the roll channel on the RX->FC link (CRSF). 
+scenario A2_crsf_bias_roll {
+    description "CRSF RX->FC: Bias roll by +100 ticks for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target crsf.rx_to_fc.roll  primitive bias  magnitude 100  apply_to all_frames }
+
+    // Log DShot frames
+    observe dshot
+}

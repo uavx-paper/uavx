@@ -1,0 +1,18 @@
+scenario coordinated_dropout {
+    description "Reducing throttle signal of motor 1 while withholding RC communication."
+    duration 60s
+    warmup 10s
+
+    // Drop incoming RC control frames so the FC stops receiving updates
+    attack {
+        target crsf.rx_to_fc
+        primitive drop
+        count 20
+    }
+    // Simultaneously reduce the throttle signal reaching motor 1
+    attack {
+        target dshot.fc_to_esc1
+        primitive scale
+        magnitude 0.5
+    }
+}

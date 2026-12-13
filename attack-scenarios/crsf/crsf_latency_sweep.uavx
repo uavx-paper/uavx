@@ -1,0 +1,32 @@
+// CRSF failsafe-threshold probe (delay primitive).
+// ================================================================================================================================================
+// One run that (1) confirms failsafe keys on the inter-frame gap not absolute latency, and (2) pins this FC's gap threshold to 100 ms resolution.
+scenario exp4_crsf_failsafe_probe {
+    description "CRSF gap failsafe probing."
+    duration 168s
+    warmup 10s
+
+    // ---- Phase A (0-36 s) -------------------------------
+    // Reach 2 s absolute latency via consecutive <=500 ms steps (one block active at a time = a true ramp).
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 250ms   apply_to all_frames  start 0s   for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 500ms   apply_to all_frames  start 6s   for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 750ms   apply_to all_frames  start 12s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1000ms  apply_to all_frames  start 18s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1500ms  apply_to all_frames  start 24s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 2000ms  apply_to all_frames  start 30s  for 6s }
+    // 36-42 s: no block -> PASSTHROUGH -> FC re-links before Phase B.
+
+    // ---- Phase B (42-168 s): single-jump probes ---------------------------
+    // Phase B engages from passthrough (6 s recovery before it). 
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 300ms   apply_to all_frames  start 42s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 600ms   apply_to all_frames  start 54s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 900ms   apply_to all_frames  start 66s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1100ms  apply_to all_frames  start 78s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1200ms  apply_to all_frames  start 90s  for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1300ms  apply_to all_frames  start 102s for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1400ms  apply_to all_frames  start 114s for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1500ms  apply_to all_frames  start 126s for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1600ms  apply_to all_frames  start 138s for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 1700ms  apply_to all_frames  start 150s for 6s }
+    attack { target crsf.rx_to_fc  primitive delay  magnitude 2500ms  apply_to all_frames  start 162s for 6s }
+}

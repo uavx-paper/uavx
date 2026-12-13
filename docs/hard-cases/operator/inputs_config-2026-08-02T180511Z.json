@@ -1,0 +1,475 @@
+{
+  "nodes": [
+    {
+      "width": 72,
+      "height": 63,
+      "type": "gamepad",
+      "selected": false,
+      "id": "9",
+      "position": {
+        "x": 957.3872462365581,
+        "y": 1106.3079138893656
+      },
+      "data": {
+        "label": "",
+        "id": "7c6daa"
+      },
+      "positionAbsolute": {
+        "x": 957.3872462365581,
+        "y": 1106.3079138893656
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "button",
+      "selected": false,
+      "id": "14",
+      "position": {
+        "x": 1210.5,
+        "y": 960.6805585660647
+      },
+      "data": {
+        "label": "Arm (Play)",
+        "number": "5",
+        "active_value": 32767,
+        "inactive_value": "0"
+      },
+      "positionAbsolute": {
+        "x": 1210.5,
+        "y": 960.6805585660647
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "channel",
+      "selected": false,
+      "id": "18",
+      "position": {
+        "x": 1214.0918244491309,
+        "y": 825.8086488982617
+      },
+      "data": {
+        "label": "Arm",
+        "number": "6",
+        "crsf_max": 1984,
+        "crsf_min": 0,
+        "raw_max": 32767,
+        "raw_min": "0"
+      },
+      "positionAbsolute": {
+        "x": 1214.0918244491309,
+        "y": 825.8086488982617
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "tx",
+      "selected": false,
+      "id": "19",
+      "position": {
+        "x": 1008.3864705382034,
+        "y": 688.3160434138688
+      },
+      "data": {
+        "label": "tx19",
+        "port": "/dev/ranger"
+      },
+      "positionAbsolute": {
+        "x": 1008.3864705382034,
+        "y": 688.3160434138688
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "axis",
+      "selected": false,
+      "id": "23",
+      "position": {
+        "x": 1105.0873838324428,
+        "y": 955.9417053891858
+      },
+      "data": {
+        "label": "axis23",
+        "number": "1",
+        "output_invert": "true",
+        "deadzone": "0"
+      },
+      "positionAbsolute": {
+        "x": 1105.0873838324428,
+        "y": 955.9417053891858
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "channel",
+      "selected": false,
+      "id": "24",
+      "position": {
+        "x": 1104.6875,
+        "y": 822.0125
+      },
+      "data": {
+        "label": "channel24",
+        "number": "3",
+        "crsf_max": 1984,
+        "crsf_min": 0,
+        "raw_max": 32767,
+        "raw_min": "-32768"
+      },
+      "positionAbsolute": {
+        "x": 1104.6875,
+        "y": 822.0125
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "axis",
+      "selected": false,
+      "id": "26",
+      "position": {
+        "x": 964.6875,
+        "y": 957.5125
+      },
+      "data": {
+        "label": "Yaw",
+        "number": "0",
+        "output_invert": false,
+        "deadzone": "0"
+      },
+      "positionAbsolute": {
+        "x": 964.6875,
+        "y": 957.5125
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "channel",
+      "selected": false,
+      "id": "27",
+      "position": {
+        "x": 964.1631914339351,
+        "y": 819.0819414339352
+      },
+      "data": {
+        "label": "channel27",
+        "number": "4",
+        "crsf_max": 1984,
+        "crsf_min": 0,
+        "raw_max": 32767,
+        "raw_min": "-32768"
+      },
+      "positionAbsolute": {
+        "x": 964.1631914339351,
+        "y": 819.0819414339352
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "axis",
+      "selected": false,
+      "id": "28",
+      "position": {
+        "x": 853.59375,
+        "y": 959.5125
+      },
+      "data": {
+        "label": "Pitch",
+        "number": "4",
+        "output_invert": false,
+        "deadzone": "0"
+      },
+      "positionAbsolute": {
+        "x": 853.59375,
+        "y": 959.5125
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "channel",
+      "selected": false,
+      "id": "29",
+      "position": {
+        "x": 848.5723510353672,
+        "y": 814.4206746548776
+      },
+      "data": {
+        "label": "channel29",
+        "number": "2",
+        "crsf_max": 1984,
+        "crsf_min": 0,
+        "raw_max": 32767,
+        "raw_min": "-32768"
+      },
+      "positionAbsolute": {
+        "x": 848.5723510353672,
+        "y": 814.4206746548776
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "axis",
+      "selected": false,
+      "id": "30",
+      "position": {
+        "x": 736.8453372140715,
+        "y": 959.4417053891858
+      },
+      "data": {
+        "label": "axis30",
+        "number": "3",
+        "output_invert": false,
+        "deadzone": "0"
+      },
+      "positionAbsolute": {
+        "x": 736.8453372140715,
+        "y": 959.4417053891858
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "channel",
+      "selected": false,
+      "id": "31",
+      "position": {
+        "x": 733.8879730432794,
+        "y": 825.604324449131
+      },
+      "data": {
+        "label": "channel31",
+        "number": "1",
+        "crsf_max": 1984,
+        "crsf_min": 0,
+        "raw_max": 32767,
+        "raw_min": "-32768"
+      },
+      "positionAbsolute": {
+        "x": 733.8879730432794,
+        "y": 825.604324449131
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "button",
+      "selected": false,
+      "id": "20",
+      "position": {
+        "x": 1329.7817231953359,
+        "y": 960.611978651617
+      },
+      "data": {
+        "label": "POS HOLD",
+        "number": "4",
+        "active_value": 32767,
+        "inactive_value": "0"
+      },
+      "positionAbsolute": {
+        "x": 1329.7817231953359,
+        "y": 960.611978651617
+      },
+      "dragging": false
+    },
+    {
+      "width": 72,
+      "height": 63,
+      "type": "channel",
+      "selected": false,
+      "id": "21",
+      "position": {
+        "x": 1336.2272358001821,
+        "y": 831.7527689941455
+      },
+      "data": {
+        "label": "POS HOLD",
+        "number": "7",
+        "crsf_max": 1984,
+        "crsf_min": 0,
+        "raw_max": 32767,
+        "raw_min": "-32768"
+      },
+      "positionAbsolute": {
+        "x": 1336.2272358001821,
+        "y": 831.7527689941455
+      },
+      "dragging": false
+    }
+  ],
+  "edges": [
+    {
+      "type": "RemovableEdge",
+      "source": "9",
+      "sourceHandle": "out1",
+      "target": "14",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-9out1-14in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "14",
+      "sourceHandle": "out1",
+      "target": "18",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-14out1-18in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "18",
+      "sourceHandle": "out1",
+      "target": "19",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-18out1-19in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "9",
+      "sourceHandle": "out1",
+      "target": "23",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-9out1-23in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "23",
+      "sourceHandle": "out1",
+      "target": "24",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-23out1-24in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "24",
+      "sourceHandle": "out1",
+      "target": "19",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-24out1-19in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "9",
+      "sourceHandle": "out1",
+      "target": "26",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-9out1-26in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "26",
+      "sourceHandle": "out1",
+      "target": "27",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-26out1-27in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "27",
+      "sourceHandle": "out1",
+      "target": "19",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-27out1-19in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "9",
+      "sourceHandle": "out1",
+      "target": "28",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-9out1-28in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "28",
+      "sourceHandle": "out1",
+      "target": "29",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-28out1-29in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "29",
+      "sourceHandle": "out1",
+      "target": "19",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-29out1-19in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "9",
+      "sourceHandle": "out1",
+      "target": "30",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-9out1-30in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "30",
+      "sourceHandle": "out1",
+      "target": "31",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-30out1-31in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "31",
+      "sourceHandle": "out1",
+      "target": "19",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-31out1-19in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "9",
+      "sourceHandle": "out1",
+      "target": "20",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-9out1-20in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "20",
+      "sourceHandle": "out1",
+      "target": "21",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-20out1-21in1"
+    },
+    {
+      "type": "RemovableEdge",
+      "source": "21",
+      "sourceHandle": "out1",
+      "target": "19",
+      "targetHandle": "in1",
+      "id": "reactflow__edge-21out1-19in1"
+    }
+  ],
+  "viewport": {
+    "x": -849.7555888313584,
+    "y": -1122.4045422008976,
+    "zoom": 1.6896902476206723
+  },
+  "metadata": {
+    "details": {},
+    "key": "inputs_config"
+  }
+}

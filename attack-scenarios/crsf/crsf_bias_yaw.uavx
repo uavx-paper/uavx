@@ -1,0 +1,12 @@
+scenario crsf_bias_yaw {
+    description "Add a +100-tick offset to the yaw channel (RX->FC)."
+    duration 60s
+    warmup 10s
+
+    attack {
+        target crsf.rx_to_fc.yaw
+        primitive bias
+        magnitude 100
+        apply_to all_frames
+    }
+}

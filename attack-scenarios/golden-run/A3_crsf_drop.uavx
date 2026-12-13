@@ -1,0 +1,14 @@
+// A3: CRSF input, drop every 2nd frame.
+// ========================================================================================================
+// Drop every 2nd RC frame on the RX->FC link, halving the effective control update rate for the whole run.
+//
+scenario A3_crsf_drop {
+    description "CRSF RX->FC: Drop every 2nd frame for the run under the golden input."
+    duration 50s
+    warmup 10s
+
+    attack { target crsf.rx_to_fc  primitive drop  apply_to every 2 frames }
+
+    // Log DShot frames
+    observe dshot
+}
