@@ -1,0 +1,6 @@
+#group,false,false,false,false,false
+#datatype,string,long,long,long,long
+#default,ubx_dropped_frames,,,,
+,result,table,delivered,dropped,received
+,,0,592,8,600
+

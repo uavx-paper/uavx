@@ -1,0 +1,13 @@
+#group,false,false,true,true,true,true,false
+#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,string,string,double
+#default,_result,,,,,,
+,result,table,_start,_stop,stage,_field,_value
+,,0,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,received,channel_0,990.4554866834684
+,,1,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,tampered,channel_0,990.4554866834684
+,,2,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,received,channel_1,975.2939854233363
+,,3,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,tampered,channel_1,975.2939854233363
+,,4,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,received,channel_2,1155.3077447040391
+,,5,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,tampered,channel_2,1155.3077447040391
+,,6,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,received,channel_3,1108.0943396226414
+,,7,2026-09-02T15:54:45.985Z,2026-09-02T15:55:45.986Z,tampered,channel_3,1208.0943396226414
+

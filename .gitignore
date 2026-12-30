@@ -28,6 +28,7 @@ __pycache__/
 
 **/.RData
 **/.Rhistory
+.ipynb_checkpoints/
 
 **/frames
 *.mp4
@@ -51,3 +52,47 @@ docs/images/pdf-to-png.sh
 gamepad/*_pb2.py
 gamepad/*_pb2_grpc.py
 gamepad/google/
+
+# Dataset downloaded by experiments/fetch-data.sh: the archives and the CSVs they unpack (not part of the repository)
+experiments/.downloads/
+
+# Written by experiments/reproduce.sh
+experiments/.logs/
+*.reproduced.ipynb
+
+# Downloaded CSVs
+/experiments/golden-run/A1_crsf_scale_throttle/toe_groundtruth.csv
+/experiments/golden-run/A1_crsf_scale_throttle/toe_interceptors.csv
+/experiments/golden-run/A2_crsf_bias_roll/toe_groundtruth.csv
+/experiments/golden-run/A2_crsf_bias_roll/toe_interceptors.csv
+/experiments/golden-run/A3_crsf_drop/toe_groundtruth.csv
+/experiments/golden-run/A3_crsf_drop/toe_interceptors.csv
+/experiments/golden-run/A4_crsf_delay/toe_groundtruth.csv
+/experiments/golden-run/A4_crsf_delay/toe_interceptors.csv
+/experiments/golden-run/A5_crsf_replay/toe_groundtruth.csv
+/experiments/golden-run/A5_crsf_replay/toe_interceptors.csv
+/experiments/golden-run/B1_dshot_scale_esc1/toe_groundtruth.csv
+/experiments/golden-run/B1_dshot_scale_esc1/toe_interceptors.csv
+/experiments/golden-run/B2_dshot_drop_esc1/toe_groundtruth.csv
+/experiments/golden-run/B2_dshot_drop_esc1/toe_interceptors.csv
+/experiments/golden-run/B3_dshot_bias_esc1/toe_groundtruth.csv
+/experiments/golden-run/B3_dshot_bias_esc1/toe_interceptors.csv
+/experiments/golden-run/raw-data-reference-runs/toe_groundtruth.csv
+/experiments/golden-run/raw-data-reference-runs/toe_interceptors.csv
+/experiments/security-tests/coordinated_dropout_state_triggered/1_raw_data/operator_groundtruth.csv
+/experiments/security-tests/coordinated_dropout_state_triggered/1_raw_data/toe_groundtruth.csv
+/experiments/security-tests/coordinated_dropout_state_triggered/1_raw_data/toe_interceptors.csv
+/experiments/security-tests/coordinated_dropout_state_triggered/2_raw_data/operator_groundtruth.csv
+/experiments/security-tests/coordinated_dropout_state_triggered/2_raw_data/toe_groundtruth.csv
+/experiments/security-tests/coordinated_dropout_state_triggered/2_raw_data/toe_interceptors.csv
+/experiments/security-tests/crsf/crsf_latency_sweep/operator_groundtruth.csv
+/experiments/security-tests/crsf/crsf_latency_sweep/toe_groundtruth.csv
+/experiments/security-tests/crsf/crsf_latency_sweep/toe_interceptors.csv
+/experiments/security-tests/dshot/throttle_rpm_divergence_20/toe_groundtruth.csv
+/experiments/security-tests/dshot/throttle_rpm_divergence_20/toe_interceptors.csv
+/experiments/security-tests/state_trigger/operator_groundtruth.csv
+/experiments/security-tests/state_trigger/toe_groundtruth.csv
+/experiments/security-tests/state_trigger/toe_interceptors.csv
+/experiments/security-tests/ubx/gps_pos_hold/operator_groundtruth.csv
+/experiments/security-tests/ubx/gps_pos_hold/toe_groundtruth.csv
+/experiments/security-tests/ubx/gps_pos_hold/toe_interceptors.csv

@@ -1,0 +1,12 @@
+t0 = 2026-09-01T09:05:41.179+02:00 // attack start (dispatch log)
+t0_end = 2026-09-01T09:06:41.179+02:00 // t0 + 60 s (duration)
+
+from(bucket: "interceptors")
+  |> range(start: t0, stop: t0_end)
+  |> filter(fn: (r) => r._measurement == "rpm" and (r.stage == "received" or r.stage == "tampered")
+                       and (r._field == "m1" or r._field == "m2" or r._field == "m3" or r._field == "m4"))
+  |> pivot(rowKey: ["seq", "_field"], columnKey: ["stage"], valueColumn: "_value")
+  |> filter(fn: (r) => exists r.received and exists r.tampered and r.received > 0.0)
+  |> map(fn: (r) => ({ r with ratio: r.tampered / r.received }))
+  |> group(columns: ["_field"])
+  |> mean(column: "ratio")

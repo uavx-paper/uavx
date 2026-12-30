@@ -1,0 +1,6 @@
+#group,false,false,false
+#datatype,string,long,double
+#default,_result,,
+,result,table,_value
+,,0,1
+

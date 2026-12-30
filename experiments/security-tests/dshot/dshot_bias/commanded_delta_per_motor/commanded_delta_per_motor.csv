@@ -1,0 +1,9 @@
+#group,false,false,false,false,false,false
+#datatype,string,long,string,double,double,double
+#default,dshot_bias_delta_per_motor,,,,,
+,result,table,motor,commanded,delivered,delta
+,,0,m1,95.13983333333333,295.1231666666667,199.98333333333335
+,,0,m2,114.77191666666667,114.77191666666667,0
+,,0,m3,94.50675,94.50675,0
+,,0,m4,101.95241666666666,101.95241666666666,0
+

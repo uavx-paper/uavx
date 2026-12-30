@@ -1,0 +1,9 @@
+#group,false,false,false,false,false
+#datatype,string,long,string,string,dateTime:RFC3339
+#default,_result,,,,
+,result,table,what,edge,t
+,,0,failsafe(P2),last,2026-09-01T11:45:24.02289706Z
+,,0,failsafe(P2),first,2026-09-01T11:45:05.056909949Z
+,,0,scale(P1),first,2026-09-01T11:44:43.549449256Z
+,,0,scale(P1),last,2026-09-01T11:45:03.548135932Z
+

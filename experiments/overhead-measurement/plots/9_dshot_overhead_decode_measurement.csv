@@ -1,0 +1,2 @@
+"file","v_low_src","v_high_src","v_low_out","v_high_out","y_mark_src","y_mark_out","t_src_ns","t_out_ns","delay_ns"
+"DSHOT_DECODE_1.csv",0.117154911161,3.3640167526925,-0.0251046530906,3.2217571884394,2,2,-1.46875019128477,8.45833358838177,9.92708377966655

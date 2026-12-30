@@ -1,0 +1,6 @@
+run,crsf_usb_log,warmup_start_utc,attack_start_utc,attack_dispatched_utc,attack_end_utc,staircase_start_after_attack_start_s
+1,crsf_usb_A2_crsf_bias_roll_1.log,2026-09-09T10:36:08.455Z,2026-09-09T10:36:18.456Z,2026-09-09T10:36:18.458Z,2026-09-09T10:37:08.460Z,6.175
+2,crsf_usb_A2_crsf_bias_roll_2.log,2026-09-09T10:37:43.418Z,2026-09-09T10:37:53.419Z,2026-09-09T10:37:53.421Z,2026-09-09T10:38:43.422Z,7.792
+3,crsf_usb_A2_crsf_bias_roll_3.log,2026-09-09T10:42:39.206Z,2026-09-09T10:42:49.207Z,2026-09-09T10:42:49.208Z,2026-09-09T10:43:39.209Z,7.993
+4,crsf_usb_A2_crsf_bias_roll_4.log,2026-09-09T10:48:01.935Z,2026-09-09T10:48:11.935Z,2026-09-09T10:48:11.937Z,2026-09-09T10:49:01.939Z,6.622
+5,crsf_usb_A2_crsf_bias_roll_5.log,2026-09-09T10:50:50.093Z,2026-09-09T10:51:00.094Z,2026-09-09T10:51:00.096Z,2026-09-09T10:51:50.097Z,7.147

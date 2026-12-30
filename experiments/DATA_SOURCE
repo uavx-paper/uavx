@@ -1,0 +1,4 @@
+# Download address of the dataset archives, used by fetch-data.sh; {file} is replaced by the archive name.
+# During paper review the archives are attached to the GitHub release; for the artifact evaluation this becomes the Zenodo record:
+#   https://zenodo.org/records/<record-id>/files/{file}?download=1
+https://github.com/uavx-paper/uavx/releases/download/v1.0-dsn27/{file}

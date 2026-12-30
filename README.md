@@ -12,7 +12,7 @@ Small hardware **interceptors** (Raspberry Pi Pico 2 / RP2350) are inserted in-l
 An **orchestrator** parses a scenario written in a **DSL** and drives the interceptors to **drop, scale, bias, delay, or replay** frames on the wire, while external ground-truth sensors (e.g., rotary encoders, power sensor) record what *physically* happens (independently of what the FC reports).
 
 > **This repository accompanies the UAVx paper.** It contains the full source of the platform (orchestrator, interceptor firmware, DSL, scenarios, and supporting tools). 
-> The raw evaluation datasets and the end-to-end reproduction pipeline are being prepared for the **DSN artifact-evaluation track** (cf. [Reproducing the paper](#reproducing-the-paper-results)).
+> It also contains the evaluation datasets and the analysis code that regenerates the paper's figures and tables (cf. [Reproducing the paper results](#reproducing-the-paper-results)).
 
 ## Demo
 
@@ -91,15 +91,25 @@ Primitives are `drop`, `scale`, `bias`, `delay`, and `replay`; blocks can be win
 
 ## Reproducing the Paper Results
 
-The paper's figures and tables are produced from the recorded datasets by analysis code (Jupyter notebook, R plotting scripts) that **will be released with the dataset (DOI)**.
-**Once the datasets are downloaded, no UAVx hardware is needed to regenerate the figures.**
+The paper's figures and tables are produced from the recorded datasets by analysis code (Jupyter notebook, R plotting scripts) in [`experiments/`](experiments).
+**No UAVx hardware is needed to regenerate them.**
+A [`Containerfile`](Containerfile) provides the analysis environment (built with [Podman](https://podman.io)), and two scripts fetch the data and rerun the analysis:
 
-- **Attack-robustness characterization (golden-run differential analysis):** `experiments/golden-run/analysis/` (Jupyter notebook; `pandas`/`numpy`/`matplotlib`).
-- **Interception overhead:** `experiments/overhead-measurement/` (oscilloscope captures + plotting).
-- **Security-testing figures:** per-experiment plotting scripts under `experiments/security-tests/`.
+```sh
+podman build -t uavx-artifact .
+podman run --rm --userns=keep-id -v "$PWD":/uavx:z uavx-artifact experiments/fetch-data.sh   # 260 MB download
+podman run --rm --userns=keep-id -v "$PWD":/uavx:z uavx-artifact experiments/reproduce.sh    # about 1 min
+```
 
-> **Data availability.** The `experiments/` folder (per-run documentation, the multi-GB raw capture logs, and the analysis and plotting code listed above) will be released with the dataset on an archival host (with a DOI) for the **DSN artifact-evaluation track**.
-> The attack scenarios themselves are already in [`attack-scenarios/`](attack-scenarios).
+- **Interception overhead (Table III):** `experiments/overhead-measurement/` (oscilloscope captures + R plotting scripts; the data is in the repository).
+- **Attack-robustness characterization (Table IV):** `experiments/golden-run/analysis/` (golden-run differential analysis, Jupyter notebook).
+- **Security-testing figures (Fig. 7):** per-experiment R plotting scripts under `experiments/security-tests/`.
+
+Expected outputs, run times, the mapping of each result to its files, and the setup without Podman are in [`experiments/README.md`](experiments/README.md#reproducing-the-results).
+
+> **Data availability.** The large raw-data CSVs (5.6 GB unpacked) are attached to this repository's GitHub release and will be archived on Zenodo with a DOI for the artifact evaluation; [`experiments/fetch-data.sh`](experiments/fetch-data.sh) downloads and unpacks them.
+> The data is licensed under CC BY 4.0, the code under the MIT License.
+> The attack scenarios are in [`attack-scenarios/`](attack-scenarios).
 
 ## Hardware
 
@@ -112,4 +122,4 @@ We thank John Doe for his valuable contributions to [`power-control`](power-cont
 
 ## License
 
-Released under the MIT License — see [`LICENSE`](LICENSE).
+The code is released under the MIT License — see [`LICENSE`](LICENSE). The data in [`experiments/`](experiments) is released under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

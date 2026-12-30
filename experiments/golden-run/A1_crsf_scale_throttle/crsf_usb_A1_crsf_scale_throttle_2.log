@@ -1,0 +1,9 @@
+[2026-09-08T16:25:03.960Z] (local 18:25:03.960) crsf_usb START | profile=golden | port=/dev/ttyUSB1@115200
+[2026-09-08T16:25:03.960Z] (local 18:25:03.960) golden profile | staircase(us)=[1200, 1400, 1600, 1400, 1200] step=8.0s total=40.0s | doublet period=2.0s half=0.4s amp=+/-100us axes=roll,pitch,yaw
+[2026-09-08T16:25:03.960Z] (local 18:25:03.960) phase -> pre_arm
+[2026-09-08T16:25:13.961Z] (local 18:25:13.961) phase -> arm
+[2026-09-08T16:25:18.962Z] (local 18:25:18.962) phase -> throttle_up
+[2026-09-08T16:25:23.962Z] (local 18:25:23.962) phase -> flight  <-- GOLDEN STAIRCASE START (alignment anchor)
+[2026-09-08T16:26:03.966Z] (local 18:26:03.966) phase -> throttle_down  <-- golden staircase end
+[2026-09-08T16:26:06.967Z] (local 18:26:06.967) phase -> disarm
+[2026-09-08T16:26:09.046Z] (local 18:26:09.046) crsf_usb STOP

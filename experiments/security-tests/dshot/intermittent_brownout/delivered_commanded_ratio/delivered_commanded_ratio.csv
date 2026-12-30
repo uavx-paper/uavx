@@ -1,0 +1,6 @@
+#group,false,false,false,false,false
+#datatype,string,long,double,double,double
+#default,m1_mean_ratio,,,,
+,result,table,commanded,delivered,ratio_of_means
+,,0,331.71362372567194,265.6997219647822,0.8009912857378345
+

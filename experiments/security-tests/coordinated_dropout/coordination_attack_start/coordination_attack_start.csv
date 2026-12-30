@@ -1,0 +1,7 @@
+#group,false,false,false,true
+#datatype,string,long,dateTime:RFC3339,string
+#default,_result,,,
+,result,table,_time,_measurement
+,,0,2026-09-01T07:05:41.259577148Z,crsf
+,,1,2026-09-01T07:05:41.18392954Z,rpm_frame
+

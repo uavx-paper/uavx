@@ -1,0 +1,6 @@
+#group,false,false,false
+#datatype,string,long,long
+#default,_result,,
+,result,table,drop_count
+,,0,20
+

@@ -1,0 +1,3 @@
+# The image needs only this file; the repository is mounted at run time.
+*
+!experiments/golden-run/analysis/requirements.txt

@@ -1,0 +1,6 @@
+#group,false,false,false,false,false
+#datatype,string,long,double,double,double
+#default,throttle_scale_ratio,,,,
+,result,table,received,delivered,ratio
+,,0,666.8566789042643,333.90158147415985,0.5007096607666962
+

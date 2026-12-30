@@ -1,0 +1,6 @@
+#group,false,false,false,false,false
+#datatype,string,long,double,double,double
+#default,gspeed_scale_ratio,,,,
+,result,table,mean_commanded,mean_delivered,ratio_of_means
+,,0,83.98003327787022,42.23793677204659,0.502952131875099
+

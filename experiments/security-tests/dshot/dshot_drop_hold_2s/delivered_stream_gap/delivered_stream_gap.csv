@@ -1,0 +1,6 @@
+#group,false,false,true,true,false,true
+#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,long,string
+#default,rpm_frame_counts_by_stage,,,,,
+,result,table,_start,_stop,_value,stage
+,,0,2026-09-11T08:37:36.488Z,2026-09-11T08:38:36.488Z,950,received
+

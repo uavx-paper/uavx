@@ -1,0 +1,9 @@
+#group,false,false,false,true,false
+#datatype,string,long,long,string,string
+#default,_result,,,,
+,result,table,_value,stage,sel
+,,0,172,received,first
+,,0,1811,received,last
+,,1,172,tampered,first
+,,1,172,tampered,last
+

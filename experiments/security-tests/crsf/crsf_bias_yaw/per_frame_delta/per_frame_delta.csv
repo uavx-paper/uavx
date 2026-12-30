@@ -1,0 +1,9 @@
+#group,false,false,false,false
+#datatype,string,long,double,string
+#default,_result,,,
+,result,table,_value,stat
+,,0,100,mean_delta
+,,0,0,spread_delta
+,,0,100,min_delta
+,,0,100,max_delta
+

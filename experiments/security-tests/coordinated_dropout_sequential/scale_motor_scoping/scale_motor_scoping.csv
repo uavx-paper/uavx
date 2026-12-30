@@ -1,0 +1,9 @@
+#group,false,false,true,false
+#datatype,string,long,string,double
+#default,_result,,,
+,result,table,_field,ratio
+,,0,m1,0.5007129835920519
+,,1,m2,1
+,,2,m3,1
+,,3,m4,1
+

@@ -1,0 +1,9 @@
+#group,false,false,false,false,false,false
+#datatype,string,long,double,double,string,double
+#default,per_motor_mean_ratio,,,,,
+,result,table,delivered,ratio,motor,commanded
+,,0,69.80225,0.7974931568800133,m1,87.52708333333334
+,,0,108.49275,1,m2,108.49275
+,,0,88.52791666666667,1,m3,88.52791666666667
+,,0,95.66916666666667,1,m4,95.66916666666667
+

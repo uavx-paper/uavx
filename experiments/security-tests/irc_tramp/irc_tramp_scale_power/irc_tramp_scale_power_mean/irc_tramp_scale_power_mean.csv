@@ -1,0 +1,7 @@
+#group,false,false,true,true,true,false
+#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,string,double
+#default,_result,,,,,
+,result,table,_start,_stop,stage,_value
+,,0,2026-09-02T10:07:46Z,2026-09-02T10:08:46Z,received,82.74647887323944
+,,1,2026-09-02T10:07:46Z,2026-09-02T10:08:46Z,tampered,40.10144927536232
+

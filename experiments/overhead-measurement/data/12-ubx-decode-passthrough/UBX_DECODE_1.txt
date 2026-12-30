@@ -1,0 +1,23 @@
+ANALOG
+Ch 1 Scale 2.00V/, Pos 4.00000V, Coup DC, BW Limit Off, Inv Off, Imp 1M Ohm
+     Probe 1.0000000 : 1, Skew 0.0s
+Ch 2 Scale 2.00V/, Pos -2.00000V, Coup DC, BW Limit Off, Inv Off, Imp 1M Ohm
+     Probe 10.000000 : 1, Skew 0.0s
+
+TRIGGER
+Sweep Mode Auto, Coup DC, Noise Rej Off, HF Rej Off, Holdoff 40.0ns
+Mode Serial 1, Rx Ch 1, Lvl 2.00000V, Tx Ch 2, Lvl 1.70000V
+Bits 38.400kb/s, Parity None, Baud Rate 38.4 kb/s, Polarity Idle high, Bit Order LSB
+Trigger on Rx Start, Burst 0
+
+HORIZONTAL
+Mode Normal, Ref Center, Main Scale 50.0ns/, Main Delay -13.0650000us
+
+ACQUISITION
+Mode Normal, Realtime, Vectors On, Persistence Off
+Antialiasing On
+
+MEASUREMENTS
+Frequency(2), Cur No edges, Mean 3.2658MHz, Min 12.0Hz, Max 54.000MHz, Std Dev 9.4788MHz, Count 3.039k
+Pk-Pk(2), Cur 4.42V, Mean 2.91V, Min 330mV, Max 5.29V, Std Dev 1.99V, Count 64.68k
+

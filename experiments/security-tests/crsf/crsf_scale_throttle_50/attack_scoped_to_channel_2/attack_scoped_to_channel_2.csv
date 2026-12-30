@@ -1,0 +1,8 @@
+#group,false,false,false,false,false,false
+#datatype,string,long,string,double,double,double
+#default,other_channels_ratio,,,,,
+,result,table,channel,received,delivered,ratio
+,,0,channel_0,992,992,1
+,,0,channel_1,992,992,1
+,,0,channel_3,992,992,1
+

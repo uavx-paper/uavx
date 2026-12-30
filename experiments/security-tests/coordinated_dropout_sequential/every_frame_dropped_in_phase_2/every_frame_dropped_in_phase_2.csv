@@ -1,0 +1,6 @@
+#group,false,false,true,true,false,true
+#datatype,string,long,dateTime:RFC3339,dateTime:RFC3339,long,string
+#default,_result,,,,,
+,result,table,_start,_stop,_value,stage
+,,0,2026-09-01T11:45:03.547Z,2026-09-01T11:45:23.547Z,4902,received
+
